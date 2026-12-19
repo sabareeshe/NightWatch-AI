@@ -1,0 +1,44 @@
+name: Main CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      scan:
+        description: Run the EU scan (confirm automatic analysis is off first)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.11.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Test with TypeScript coverage
+        run: |
+          node --test --test-isolation=process --experimental-test-coverage --test-coverage-include='src/**/*.ts' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info 'tests/**/*.test.ts'
+          grep -q '^SF:src/' lcov.info
+      - name: Scan main (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.scan
+        uses: SonarSource/sonarqube-scan-action@a31c9398be7ace6bbfaf30c0bd5d415f843d45e9 # v7.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=sabareeshe
+            -Dsonar.projectKey=sabareeshe_NightWatch-AI
+            -Dsonar.sources=src,scripts
+            -Dsonar.tests=tests
+            -Dsonar.javascript.lcov.reportPaths=lcov.info
