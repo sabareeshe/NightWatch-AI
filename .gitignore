@@ -1,0 +1,18 @@
+# Separate local integration repository, never vendor its history or data.
+/nightwatch-target/
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+.nightwatch/
+.omega/
+.scannerwork/
+.agents/
+*.log
+.tirion/
+.tirion-home/
+*.pem
+*.key
+*.pfx
+.npmrc
