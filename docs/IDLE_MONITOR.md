@@ -1,0 +1,13 @@
+# Bounded idle monitoring
+
+From the repository root with Node 24.11+ and dependencies installed, run `node src/monitoring/shift.ts <new-report-directory>`. Use a trusted local parent on a filesystem supporting atomic rename and hard links. The command samples the fixed public SonarCloud target twice, waiting three seconds after the first completed cycle. The library caps the run at five samples and the delay at ten seconds; these are not hard wall-clock deadlines. Each live sample uses the existing Omega discovery workflow and checks analysis identity before and after counting unresolved issues.
+
+`report.json` links each completed observation to `cycles/<runId>/receipt.json`. `sampled_idle` means zero unresolved issues **at every requested sample**, not continuously between samples. A nonzero count stops monitoring with `requires_triage`; it never dispatches a repair. An error or handled interrupt cannot certify the shift idle. An abrupt process loss may leave `in_progress`, or a receipt not yet listed. Preserve that directory; start any new trial in a fresh directory. Reports are local evidence, not signed attestations.
+
+When the pinned Omega CLI is present, the monitor first exercises real-clock admission against a fresh private store in the report directory. Its reason and counts are reported separately: `not_due` is not an idle observation. Unsupported installations with no CLI root report `unavailable`; an admission exception fails the shift. The private schedule and database are evidence files, not an installed task. No worker drains the queue. No daemon, model, publisher, paid agent, or remote write is requested. Signal handling can be delayed while synchronous admission runs.
+
+## Trial and verification record
+
+One live two-sample command was attempted. The initial implementation stopped at admission cleanup with Windows `EPERM` before discovery: **0 of 2 live samples**, no verified target revision or unresolved count, and no established idle interval. The current implementation retains the private admission store instead of requiring immediate deletion. That change has not been confirmed by another live trial. This is not evidence of overnight readiness.
+
+`node --test tests/monitoring/shift.test.ts` exercises idle, nonzero findings, HTTP failure, and interruption during the second cycle using fixture transport. In the first sandbox run the HTTP-failure case passed; the other three could not publish receipts because `linkSync` in `src/workflows/discovery.ts` returned `EPERM`. No hard-link fallback was introduced. Validate on an authorized filesystem before relying on the report. Fixture observations never count as live trial evidence.

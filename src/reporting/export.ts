@@ -1,0 +1,4 @@
+// Generate the entire public artifact from typed public fields; never traverse private files for export.
+import {evidenceView} from './demo.ts';
+export function submissionSummary(){const v=evidenceView();return {format:1,kind:'local demonstration',automaticMerge:false,morning:v.morning,latestStartup:v.startup,monitor:v.monitor,workerInitialization:v.initialization,attempts:v.passports.map(p=>({issue:p.issueKey,repository:p.repository,base:p.baseSha,status:p.status,modelSteps:p.modelSteps,reason:p.reason})),supervisedRepairs:v.supervisedRepairs,coordinatorRuns:v.runs.map(r=>({attempt:r.attemptId,reason:r.reason,status:r.status})),verifiedLiveRepairs:0,proof:{candidateTests:'not demonstrated',prVerification:'not demonstrated',repairRecovery:'not demonstrated',sixHourMaintenance:'not demonstrated'}};}
+if(import.meta.main)console.log(JSON.stringify(submissionSummary(),null,2));

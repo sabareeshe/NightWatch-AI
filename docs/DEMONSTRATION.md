@@ -1,0 +1,11 @@
+# NightWatch local demonstration
+
+From the coordinator root, run `node src/reporting/server.ts` and open the printed loopback address. The page and `/report.json` expose only a sanitized view, not the evidence directory. Stop with Ctrl+C. `node src/reporting/demo.ts --json` is the headless equivalent. Recorded samples describe the original monitored repository; the attempted repair belongs to the separate Toggly repository.
+
+`node src/workflows/crew.ts` reconciles the known Toggly dispatch markers and receipts, withholding publication for missing or failed evidence and archiving evidence hashes under `.nightwatch/crew-passports`. Identical receipts can be replayed; conflicts and abandoned locks require investigation. `--live` additionally checks the exact authorized main-branch finding through public SonarCloud and applies deterministic admission. This path cannot dispatch while the registry is blocked. A missing issue does not prove resolution. A receipt passing worker checks alone cannot establish independent verification.
+
+`node src/monitoring/window.ts <new-directory> 15 5` runs a short read-only observation window against the existing fixed discovery target. It records progress to `window.json` and immutable observation receipts under `cycles`, stops on non-idle findings, backs off on failed reads and stops after three consecutive failures. No model or write-capable agent budget. An existing output directory is never overwritten. `window_elapsed` describes elapsed observation time, not six-hour maintenance success. Abruptly terminated directories must be reconciled rather than resumed blindly. Do not launch a six-hour maintenance shift until the prerequisites in SHIFT_READINESS.md are satisfied.
+
+## Submission boundary
+
+Demonstrable: recorded discovery, stored failed-attempt evidence, independently checked scope and evidence policies, read-only HTTP dashboard, and isolated recovery fixtures. Not demonstrated: successful live repair, repair-time recovery without duplicate side effects, candidate tests, exact PR-head issue resolution, or six-hour maintenance. Never package `.nightwatch`, auth stores, private logs or worktrees in a submission. Automatic merging is not enabled.
