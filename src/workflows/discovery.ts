@@ -1,6 +1,6 @@
 // Read-only Omega discovery cycle. No worker, model, publisher, or candidate credentials.
 import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, defineWorkflow, inputStep, outputStep, tool, toolStep } from '@future-agi/omega-core';
-import { mkdirSync, renameSync, writeFileSync, rmdirSync, unlinkSync, readFileSync } from 'node:fs';
+import { mkdirSync, renameSync, readdirSync, realpathSync, writeFileSync, rmdirSync, unlinkSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
@@ -62,7 +62,12 @@ function persistReceipt(dir:string,receipt:unknown) {
 // Reconcile the final checkpoint only. Never re-run discovery or infer success from a partial checkpoint.
 export function recoverDiscovery(root:string,runId:string) {
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(runId)) throw Error('Invalid run ID');
-  const dir=join(root,runId), c=JSON.parse(readFileSync(join(dir,'checkpoint.json'),'utf8'));
+  const parent=realpathSync(root);
+  const entry=readdirSync(parent,{withFileTypes:true}).find(e=>e.isDirectory()&&e.name===runId);
+  if(!entry)throw Error('Unknown run');
+  const dir=join(parent,entry.name);
+  if(realpathSync(dir)!==dir)throw Error('Unsafe run directory');
+  const c=JSON.parse(readFileSync(join(dir,'checkpoint.json'),'utf8'));
   const input=c.state?.input, node=c.state?.nodes?.discover, o=node?.content;
   if (input?.runId!==runId || !['fixture','live'].includes(input.mode) || !Array.isArray(c.nextNodeIds) || c.nextNodeIds.length || !c.completedNodeIds?.includes('receipt') || node?.ok!==true || node.name!=='observe-target' || o?.project!==project || o.branch!=='main' || !Number.isSafeInteger(o.unresolved) || o.unresolved<0 || o.outcome!==(o.unresolved===0?'IDLE':'REQUIRES_TRIAGE') || !/^[a-f0-9]{40}$/.test(o.revision) || !/^[a-zA-Z0-9_-]{1,128}$/.test(o.analysisId??'') || !Number.isFinite(Date.parse(o.observedAt)) || JSON.stringify(c.state.nodes.receipt)!==JSON.stringify(o)) throw Error('Not a completed discovery checkpoint');
   const receipt={runId,mode:input.mode,status:'succeeded',observation:o,repairDispatched:false};

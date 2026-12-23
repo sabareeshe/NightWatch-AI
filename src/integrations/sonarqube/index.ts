@@ -76,7 +76,7 @@ export function sonarClient(token: string, region: 'EU'|'US' = 'EU', transport: 
       required(result.paging?.total === 1 && result.issues?.length === 1 && issue?.key === selected && issue.project === t.project && (issue.issueStatus === 'FIXED' || (!issue.issueStatus && issue.resolution === 'FIXED')), 'Selected issue not confirmed fixed')
     }
     await checkHead()
-    return {...t,analysisId:task.analysisId,gate:'OK',issues:keys.sort(),fixedIssue:selected}
+    return {...t,analysisId:task.analysisId,gate:'OK',issues:keys.sort((a,b)=>a.localeCompare(b)),fixedIssue:selected}
   }
 }
 // Pure replay; inputs must be authentic snapshots from capture, not agent assertions.

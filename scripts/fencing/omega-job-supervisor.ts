@@ -1,9 +1,15 @@
 // Fixed fixture only: no target, configurable command, model, or network.
 import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname,join,resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { realpath,readdir } from 'node:fs/promises';
 import { FileSubagentSessionStore, LocalSandbox, SubagentSupervisor, createShellSubagentProfile } from '@future-agi/omega-core';
 
-const dir = process.argv[2]; // Private temp directory allocated by the wrapper.
+const parent=await realpath(tmpdir());
+const entry=(await readdir(parent,{withFileTypes:true})).find(e=>e.isDirectory()&&/^nightwatch-fencing-[0-9a-f-]{36}$/i.test(e.name)&&join(parent,e.name)===process.argv[2]);
+if(!entry)throw Error('Unknown fixture directory');
+const dir=await realpath(join(parent,entry.name));
+if(dirname(dir)!==parent||dir!==resolve(parent,entry.name))throw Error('Unsafe fixture directory');
 const input = 'inspect synthetic input';
 const worker = `
 let input = ''; for await (const chunk of process.stdin) input += chunk;

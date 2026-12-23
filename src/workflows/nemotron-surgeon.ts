@@ -13,7 +13,7 @@ export function parseRepairPlan(text:string){
  catch{throw new SurgeonFailure('invalid_model_response');}
  if(!value||typeof value!=='object'||Array.isArray(value))throw new SurgeonFailure('invalid_model_response');
  const plan=value as Record<string,unknown>;
- if(Object.keys(plan).sort().join(',')!=='extract,scan'||plan.scan!=='two-ended'||(plan.extract!=='slice'&&plan.extract!=='substring'))throw new SurgeonFailure('proposal_rejected');
+ if(Object.keys(plan).length!==2||!Object.hasOwn(plan,'extract')||!Object.hasOwn(plan,'scan')||plan.scan!=='two-ended'||(plan.extract!=='slice'&&plan.extract!=='substring'))throw new SurgeonFailure('proposal_rejected');
  return {scan:'two-ended' as const,extract:plan.extract};
 }
 export const nemotronModel='nvidia/nemotron-3.5-lightning-30b-a3b';

@@ -16,12 +16,12 @@ export function inspectCandidate(repo: string, base: string, candidate: string, 
   if (!isAbsolute(repo) || realpathSync.native(repo) !== resolve(repo) || basename(repo) !== 'nightwatch-target' ||
       !lstatSync(join(repo, '.git')).isDirectory() || ![base,candidate].every(x => x.length === 40 && oid.test(x)) ||
       !authorizedPaths.length || !authorizedPaths.every(eligible)) fail();
-  const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot,
+  const env: NodeJS.ProcessEnv = { PATH: process.platform==='win32'?'C:\\Windows\\System32':'/usr/bin:/bin', SystemRoot: process.platform==='win32'?'C:\\Windows':undefined,
     GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: devNull, GIT_NO_REPLACE_OBJECTS: '1', GIT_ALLOW_PROTOCOL: '',
     GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' };
   function git(...args: string[]) {
     try {
-      return execFileSync('git', ['--no-pager', `--git-dir=${join(repo,'.git')}`, '-c', `core.hooksPath=${devNull}`, '-c', 'core.fsmonitor=false', ...args],
+      return execFileSync(process.platform==='win32'?'C:\\Program Files\\Git\\cmd\\git.exe':'/usr/bin/git', ['--no-pager', `--git-dir=${join(repo,'.git')}`, '-c', `core.hooksPath=${devNull}`, '-c', 'core.fsmonitor=false', ...args],
         { env, timeout: 10000, maxBuffer: 1024*1024, stdio: ['ignore','pipe','pipe'] }).toString('latin1');
     } catch { return fail(); }
   }
